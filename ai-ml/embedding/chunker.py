@@ -5,6 +5,7 @@ word-based chunks ready for embedding.
 """
 
 from embedding.config import settings
+import re
 
 
 def chunk_text(text: str, chunk_size: int = None, overlap: int = None) -> list:
@@ -30,6 +31,18 @@ def chunk_text(text: str, chunk_size: int = None, overlap: int = None) -> list:
     chunks = []
     start = 0
     index = 0
+    page_markers = re.finditer(r"\[PAGE\s+(\d+)\]", text)
+    marker_positions = [(match.start(), int(match.group(1))) for match in page_markers]
+
+    def page_for_word_index(word_index: int) -> int | None:
+        char_index = sum(len(word) + 1 for word in words[:word_index])
+        current_page = None
+        for marker_pos, page in marker_positions:
+            if marker_pos <= char_index:
+                current_page = page
+            else:
+                break
+        return current_page
 
     while start < len(words):
         end = min(start + chunk_size, len(words))
