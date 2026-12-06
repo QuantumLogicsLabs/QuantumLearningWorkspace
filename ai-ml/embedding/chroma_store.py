@@ -65,17 +65,20 @@ def store_chunks(chunks: list[dict], user_id: str, document_id: str, title: str)
     documents = [c["text"] for c in chunks]
     metadatas = []
     for c in chunks:
-        metadata = {
+        meta = {
             "user_id": user_id,
             "document_id": document_id,
             "document": title,
             "chunk_index": c["chunk_index"],
             "source": c.get("metadata", {}).get("source", ""),
         }
-        page = c.get("metadata", {}).get("page")
-        if page is not None:
-            metadata["page"] = int(page)
-        metadatas.append(metadata)
+        # Chroma metadata values must be str/int/float/bool (never None), so
+        # the optional tags are only added when they have a value.
+        if c.get("source_type"):
+            meta["source_type"] = str(c["source_type"])
+        if c.get("section"):
+            meta["section"] = str(c["section"])
+        metadatas.append(meta)
     embeddings = model.encode(documents)  # list[list[float]], already normalized
 
     collection.upsert(
