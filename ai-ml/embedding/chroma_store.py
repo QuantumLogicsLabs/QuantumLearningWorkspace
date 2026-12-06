@@ -63,15 +63,19 @@ def store_chunks(chunks: list[dict], user_id: str, document_id: str, title: str)
 
     ids = [f"{document_id}_chunk{c['chunk_index']}" for c in chunks]
     documents = [c["text"] for c in chunks]
-    metadatas = [
-        {
+    metadatas = []
+    for c in chunks:
+        metadata = {
             "user_id": user_id,
             "document_id": document_id,
             "document": title,
             "chunk_index": c["chunk_index"],
+            "source": c.get("metadata", {}).get("source", ""),
         }
-        for c in chunks
-    ]
+        page = c.get("metadata", {}).get("page")
+        if page is not None:
+            metadata["page"] = int(page)
+        metadatas.append(metadata)
     embeddings = model.encode(documents)  # list[list[float]], already normalized
 
     collection.upsert(
