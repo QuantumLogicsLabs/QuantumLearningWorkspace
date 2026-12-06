@@ -81,7 +81,10 @@ def chunk_document(document: dict, chunk_size: int = None, overlap: int = None) 
             **c,
             "title": document.get("title", ""),
             "source_type": document.get("source_type", ""),
-            "metadata": document.get("metadata", {}),
+            "metadata": {
+                **document.get("metadata", {}),
+                "page": c.get("page"),
+            } if c.get("page") is not None else document.get("metadata", {}),
         }
         for c in raw_chunks
     ]
