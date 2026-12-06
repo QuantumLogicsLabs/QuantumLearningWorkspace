@@ -185,6 +185,13 @@ def extract_file_text(file_path: str) -> str:
         ".csv": _extract_csv,
         ".xlsx": _extract_xlsx,
         ".pptx": _extract_pptx,
+        ".png": _extract_image,
+        ".jpg": _extract_image,
+        ".jpeg": _extract_image,
+        ".tif": _extract_image,
+        ".tiff": _extract_image,
+        ".bmp": _extract_image,
+        ".webp": _extract_image,
     }
 
     try:
