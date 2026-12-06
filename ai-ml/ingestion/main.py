@@ -218,6 +218,18 @@ async def root():
     }
 
 
+@app.get("/ingest/supported-types")
+async def supported_types():
+    """Public allowlist for clients such as Pluto."""
+    return {
+        "extensions": sorted(SUPPORTED_FILE_EXTENSIONS),
+        "pdf": True,
+        "images": True,
+        "youtube": True,
+        "web": True,
+    }
+
+
 # -----------------------------
 # DOCUMENT PURGE (P0-5)
 # -----------------------------

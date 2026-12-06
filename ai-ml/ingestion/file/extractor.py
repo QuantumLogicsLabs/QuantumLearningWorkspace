@@ -15,6 +15,7 @@ from ingestion.common.schema import build_result
 
 SUPPORTED_FILE_EXTENSIONS = {
     ".docx", ".doc", ".txt", ".md", ".csv", ".xlsx", ".pptx", ".ppt",
+    ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp",
 }
 
 
@@ -94,6 +95,25 @@ def _extract_csv(path: Path) -> str:
         )
 
 
+def _extract_image(path: Path) -> str:
+    try:
+        import pytesseract
+        from PIL import Image
+    except ImportError as error:
+        raise FileProcessingError(
+            "Image OCR requires Pillow and pytesseract."
+        ) from error
+
+    try:
+        with Image.open(path) as image:
+            text = pytesseract.image_to_string(image)
+    except pytesseract.TesseractNotFoundError as error:
+        raise FileProcessingError(
+            "OCR requires the Tesseract executable. Install Tesseract and add it to PATH."
+        ) from error
+    return text
+
+
 def _find_libreoffice() -> str:
     executable = shutil.which("soffice") or shutil.which("libreoffice")
     if not executable:
@@ -165,6 +185,13 @@ def extract_file_text(file_path: str) -> str:
         ".csv": _extract_csv,
         ".xlsx": _extract_xlsx,
         ".pptx": _extract_pptx,
+        ".png": _extract_image,
+        ".jpg": _extract_image,
+        ".jpeg": _extract_image,
+        ".tif": _extract_image,
+        ".tiff": _extract_image,
+        ".bmp": _extract_image,
+        ".webp": _extract_image,
     }
 
     try:

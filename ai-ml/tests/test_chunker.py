@@ -22,3 +22,17 @@ def test_chunk_document_empty_text():
     """Edge Case: Empty text should return empty list."""
     doc = {"text": "", "title": "Empty"}
     assert chunk_document(doc) == []
+
+
+def test_chunk_document_preserves_pdf_page_numbers():
+    doc = {
+        "source_type": "pdf",
+        "title": "Paged notes",
+        "text": "[PAGE 1] alpha beta gamma delta [PAGE 2] epsilon zeta eta theta",
+        "metadata": {"source": "notes.pdf"},
+    }
+
+    chunks = chunk_document(doc, chunk_size=4, overlap=1)
+
+    assert [chunk["metadata"].get("page") for chunk in chunks] == [1, 1, 2, 2]
+    assert all(chunk["metadata"]["source"] == "notes.pdf" for chunk in chunks)

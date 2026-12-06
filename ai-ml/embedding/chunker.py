@@ -14,6 +14,7 @@ Two modes:
 """
 
 from embedding.config import settings
+import re
 
 
 def _resolve(chunk_size, overlap):
@@ -47,6 +48,18 @@ def chunk_text(text: str, chunk_size: int = None, overlap: int = None) -> list:
     chunks = []
     start = 0
     index = 0
+    page_markers = re.finditer(r"\[PAGE\s+(\d+)\]", text)
+    marker_positions = [(match.start(), int(match.group(1))) for match in page_markers]
+
+    def page_for_word_index(word_index: int) -> int | None:
+        char_index = sum(len(word) + 1 for word in words[:word_index])
+        current_page = None
+        for marker_pos, page in marker_positions:
+            if marker_pos <= char_index:
+                current_page = page
+            else:
+                break
+        return current_page
 
     while start < len(words):
         end = min(start + chunk_size, len(words))
@@ -55,6 +68,7 @@ def chunk_text(text: str, chunk_size: int = None, overlap: int = None) -> list:
             "text": " ".join(words[start:end]),
             "start_word": start,
             "end_word": end,
+            "page": page_for_word_index(start),
         })
         index += 1
         if end == len(words):
@@ -153,7 +167,10 @@ def chunk_document(document: dict, chunk_size: int = None, overlap: int = None) 
             **c,
             "title": document.get("title", ""),
             "source_type": document.get("source_type", ""),
-            "metadata": document.get("metadata", {}),
+            "metadata": {
+                **document.get("metadata", {}),
+                "page": c.get("page"),
+            } if c.get("page") is not None else document.get("metadata", {}),
         }
         for c in raw_chunks
     ]

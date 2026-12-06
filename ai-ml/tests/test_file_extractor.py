@@ -1,4 +1,6 @@
 import pytest
+import sys
+import types
 
 from ingestion.common.exceptions import FileProcessingError, UnsupportedFileTypeError
 from ingestion.file import extractor
@@ -62,6 +64,35 @@ def test_extracts_pptx_slides(tmp_path):
     presentation.save(path)
 
     assert extract_file_text(str(path)) == "Slide 1 Key idea"
+
+
+def test_image_ocr_is_supported(monkeypatch, tmp_path):
+    image_file = tmp_path / "scan.png"
+    image_file.write_bytes(b"not-a-real-image")
+
+    class FakeImageModule:
+        class TesseractNotFoundError(Exception):
+            pass
+
+        @staticmethod
+        def image_to_string(_image):
+            return "Scanned  document text"
+
+    class FakePILImage:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+    image_module = types.ModuleType("PIL.Image")
+    image_module.open = lambda _path: FakePILImage()
+    pil_module = types.ModuleType("PIL")
+    pil_module.Image = image_module
+    monkeypatch.setitem(sys.modules, "PIL", pil_module)
+    monkeypatch.setitem(sys.modules, "PIL.Image", image_module)
+    monkeypatch.setitem(sys.modules, "pytesseract", FakeImageModule)
+    assert extract_file_text(str(image_file)) == "Scanned document text"
 
 
 @pytest.mark.parametrize(

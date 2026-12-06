@@ -70,6 +70,7 @@ def store_chunks(chunks: list[dict], user_id: str, document_id: str, title: str)
             "document_id": document_id,
             "document": title,
             "chunk_index": c["chunk_index"],
+            "source": c.get("metadata", {}).get("source", ""),
         }
         # Chroma metadata values must be str/int/float/bool (never None), so
         # the optional tags are only added when they have a value.
