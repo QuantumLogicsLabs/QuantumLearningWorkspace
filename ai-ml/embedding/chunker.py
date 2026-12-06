@@ -51,6 +51,7 @@ def chunk_text(text: str, chunk_size: int = None, overlap: int = None) -> list:
             "text": " ".join(words[start:end]),
             "start_word": start,
             "end_word": end,
+            "page": page_for_word_index(start),
         })
         index += 1
         if end == len(words):
