@@ -95,6 +95,25 @@ def _extract_csv(path: Path) -> str:
         )
 
 
+def _extract_image(path: Path) -> str:
+    try:
+        import pytesseract
+        from PIL import Image
+    except ImportError as error:
+        raise FileProcessingError(
+            "Image OCR requires Pillow and pytesseract."
+        ) from error
+
+    try:
+        with Image.open(path) as image:
+            text = pytesseract.image_to_string(image)
+    except pytesseract.TesseractNotFoundError as error:
+        raise FileProcessingError(
+            "OCR requires the Tesseract executable. Install Tesseract and add it to PATH."
+        ) from error
+    return text
+
+
 def _find_libreoffice() -> str:
     executable = shutil.which("soffice") or shutil.which("libreoffice")
     if not executable:
