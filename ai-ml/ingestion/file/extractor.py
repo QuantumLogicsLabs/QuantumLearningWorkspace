@@ -15,6 +15,7 @@ from ingestion.common.schema import build_result
 
 SUPPORTED_FILE_EXTENSIONS = {
     ".docx", ".doc", ".txt", ".md", ".csv", ".xlsx", ".pptx", ".ppt",
+    ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp",
 }
 
 
